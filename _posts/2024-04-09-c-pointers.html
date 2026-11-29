@@ -1,0 +1,113 @@
+---
+layout: post
+title: "指针(C语言)"
+date: 2024-04-09T13:20:22+08:00
+canonical_url: https://blog.csdn.net/2301_79572550/article/details/137547082
+---
+
+<p>1.指针定义</p>
+
+<p>普通指针&#xff1a; int val&#61;0;int* p &#61; &amp;val;</p>
+
+<p>指针数组    const char* arr[]&#61;{&#34;abc&#34;,&#34;hello&#34;,&#34;world&#34;}; <br />
+数组指针  int (*p) [3]&#61;&amp;arr;   p&#43;1能力   偏移量12个字节&#xff08;int[3]&#xff09;  <br />
+//使用&#xff1a;<br />
+//int arr[3];<br />
+// int* pointer&#61;arr;  pointer&#43;1   4字节<br />
+// int (*p) [3] &#61; &amp;arr;  //arr整体<br /><br />
+arr   &amp;arr[0]  &amp;arr---&gt;指向数组首元素</p>
+
+<p>2.普通数组使用   int val&#61;0;  int* p&#61;&amp;val;  *p&#61;1;</p>
+
+<p>数组指针&#xff1a; *(&#xff08;int*&#xff09;(p&#43;1)-1)访问值&#xff1f;(3)</p>
+
+<p>【1】【2】【3】</p>
+
+<p>                   *       p&#43;1</p>
+
+<p>3.判断大小端问题</p>
+
+<p>数据存储模式分  小端存储模式  和 大端存储模式 两种</p>
+
+<p>vs 采用  小端存储模式</p>
+
+<p>小端存储模式&#xff1a;低低&#xff08;滴滴&#xff09;  低位数据 存储低地址位置           顺序存储</p>
+
+<p>大端存储模式&#xff1a;高低                高位数据 存储低地址位置            非顺序存储</p>
+
+<p></p>
+
+<p>指针验证法&#xff1a;</p>
+
+<p>int val&#61;0x12345678;</p>
+
+<p>char* p&#61;(char*)&amp;val;</p>
+
+<p>if(*p&#61;&#61;0x78){小端}&#xff1b;</p>
+
+<p>else{大端}&#xff1b;</p>
+
+<p>//其中0x78是低地址&#xff0c;0x12是高地址。因为权为16&#xff0c;权所在的位次高。</p>
+
+<p>4.指针&#43;1能力      所指数据类型  *p; p&#43;1</p>
+
+<p>指针-1    表示&#xff08;&#43;/-&#xff09;指针所指类型&#xff08;的字节数&#xff09;</p>
+
+<p>指针-指针    【】【】【】【】【】           q-p&#61;5</p>
+
+<p>                     p                                 q</p>
+
+<p><img alt="" src="/assets/images/c-pointers-1.png" /></p>
+
+<p style="text-align:center;"></p>
+
+<p>5.const和指针结合</p>
+
+<p style="text-align:center;"><img alt="" src="/assets/images/c-pointers-2.png" /></p>
+
+<p></p>
+
+<p>保持左右指针类型一致</p>
+
+<p>6.二分法查找指定数据</p>
+
+<pre>
+<code class="hljs">#include&lt;stdio.h&gt;
+#include&lt;string.h&gt;
+#include &lt;assert.h&gt;
+
+
+int BinarySearch(int *arr,int len,int val) {
+
+	//1.参数检验
+	assert(arr !&#61;NULL &amp;&amp; len&gt;&#61;0);//断言
+	//arr&#61;&#61;NULL  断言失败  后序代码不会被执行
+
+	//2.核心功能设计
+	int left &#61; 0, right &#61; len - 1;
+	int mid &#61; (left &#43; right) / 2;
+	//(left&#43;right)&gt;&gt;1
+	//下标越界 (right-left)/2&#43;left
+	//          ((right-left)&gt;&gt;1)&#43;left  考虑优先级
+
+	while (left&lt;&#61;right) {
+		mid &#61; (left &#43; right) / 2;
+		if (arr[mid] &#61;&#61; val) return mid;
+		else if (arr[mid] &gt; val) right &#61; mid - 1;
+		else if (arr[mid] &lt; val) left &#61; mid &#43; 1;
+	}
+	return -1;
+	
+}
+
+
+int main() {
+	int arr[] &#61; { 1,2,3,4,5,6 };
+	int len &#61; sizeof(arr) / sizeof(arr[0]);
+	int index &#61; BinarySearch(arr, len, 5);
+	printf(&#34;%d&#34;, index);
+	
+	return 0;
+}</code></pre>
+
+<p></p>
